@@ -1,0 +1,20 @@
+name: fix-main-newline
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strip trailing newline from main.ts
+        run: |
+          python3 -c "import pathlib; p=pathlib.Path('main.ts'); d=p.read_bytes(); print(len(d)); p.write_bytes(d[:-1] if d.endswith(b'\n') else d); print(len(p.read_bytes()))"
+      - name: Commit if changed
+        run: |
+          git config user.name "shusay12"
+          git config user.email "shusay12@users.noreply.github.com"
+          git add main.ts
+          git diff --cached --quiet || git commit -m "Remove trailing newline from main.ts"
+          git push
